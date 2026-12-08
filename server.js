@@ -22,9 +22,10 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_SECRET_KEY, {
 });
 
 const app = express();
+const PUBLIC_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
 app.use(express.json({ limit: '10kb' }));
 app.use(cookieParser());
-app.use(express.static(path.join(path.dirname(fileURLToPath(import.meta.url)), 'public')));
+app.use(express.static(PUBLIC_DIR));
 
 const COOKIE = 'session';
 const cookieOptions = {
@@ -167,6 +168,9 @@ app.get('/api/me', requireAuth, (req, res) => {
   const { email, full_name, role } = req.user;
   res.json({ email, fullName: full_name, role });
 });
+
+// Clean URLs for the HTML pages (the .html files are also served as-is).
+app.get('/dashboard', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'dashboard.html')));
 
 // ---------------------------------------------------------------------------
 // Shared helpers

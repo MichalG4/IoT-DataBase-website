@@ -32,7 +32,22 @@ Supabase. Sessions are kept in an httpOnly JWT cookie.
    ```bash
    npm start
    ```
-8. Open http://localhost:3000
+8. Open http://localhost:3000, sign in, and you land on `/dashboard`.
+
+## Frontend
+
+| File | Purpose |
+| --- | --- |
+| `public/index.html` + `assets/auth.js` | Sign in / register. A visitor who already has a session is redirected to `/dashboard`. |
+| `public/dashboard.html` + `assets/dashboard.js` | Viewer dashboard: rooms, devices, current conditions, daily statistics, device health and occupancy. |
+| `public/assets/api.js` | `fetch` wrapper, session guard and value formatters (dates, durations, numbers). |
+| `public/assets/styles.css` | Shared styles; colours follow the OS light/dark preference. |
+
+`GET /dashboard` serves the dashboard page. Everything shown there comes from
+the API below, so the room scope is enforced by the server: a viewer only sees
+rooms assigned in `user_rooms`, while an admin sees everything. The dashboard
+has a room filter (applies to every tab) and the statistics tab has sensor type
+and date range filters.
 
 ## Environment variables
 

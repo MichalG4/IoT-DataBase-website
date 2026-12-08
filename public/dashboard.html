@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard — Sensor monitor</title>
+<link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body class="app">
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="brand-dot"></span> Sensor monitor</div>
+    <div class="who">
+      <span id="who" class="muted"></span>
+      <span id="role-badge" class="badge neutral"></span>
+      <button type="button" class="btn-small ghost" id="logout">Sign out</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="toolbar">
+    <div class="field">
+      <label for="room-filter">Room</label>
+      <select id="room-filter">
+        <option value="">All rooms</option>
+      </select>
+    </div>
+    <button type="button" class="btn-small ghost" id="refresh">Refresh</button>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button type="button" class="tab" role="tab" id="tab-rooms" aria-selected="true">Rooms</button>
+    <button type="button" class="tab" role="tab" id="tab-devices" aria-selected="false">Devices</button>
+    <button type="button" class="tab" role="tab" id="tab-conditions" aria-selected="false">Conditions</button>
+    <button type="button" class="tab" role="tab" id="tab-statistics" aria-selected="false">Daily statistics</button>
+    <button type="button" class="tab" role="tab" id="tab-health" aria-selected="false">Device health</button>
+    <button type="button" class="tab" role="tab" id="tab-occupancy" aria-selected="false">Occupancy</button>
+  </nav>
+
+  <section class="panel" id="panel-rooms" role="tabpanel" aria-labelledby="tab-rooms">
+    <p class="notice" id="notice-rooms" role="status" hidden></p>
+    <div class="card-grid" id="rooms-list"></div>
+  </section>
+
+  <section class="panel" id="panel-devices" role="tabpanel" aria-labelledby="tab-devices" hidden>
+    <p class="notice" id="notice-devices" role="status" hidden></p>
+    <div class="table-wrap" id="devices-table"></div>
+  </section>
+
+  <section class="panel" id="panel-conditions" role="tabpanel" aria-labelledby="tab-conditions" hidden>
+    <p class="notice" id="notice-conditions" role="status" hidden></p>
+    <div class="table-wrap" id="conditions-table"></div>
+  </section>
+
+  <section class="panel" id="panel-statistics" role="tabpanel" aria-labelledby="tab-statistics" hidden>
+    <p class="notice" id="notice-statistics" role="status" hidden></p>
+    <div class="filters">
+      <div class="field">
+        <label for="stat-type">Sensor type</label>
+        <select id="stat-type">
+          <option value="">All types</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="stat-from">From</label>
+        <input type="date" id="stat-from">
+      </div>
+      <div class="field">
+        <label for="stat-to">To</label>
+        <input type="date" id="stat-to">
+      </div>
+    </div>
+    <div class="table-wrap" id="statistics-table"></div>
+  </section>
+
+  <section class="panel" id="panel-health" role="tabpanel" aria-labelledby="tab-health" hidden>
+    <p class="notice" id="notice-health" role="status" hidden></p>
+    <div class="table-wrap" id="health-table"></div>
+  </section>
+
+  <section class="panel" id="panel-occupancy" role="tabpanel" aria-labelledby="tab-occupancy" hidden>
+    <p class="notice" id="notice-occupancy" role="status" hidden></p>
+    <div class="table-wrap" id="occupancy-table"></div>
+  </section>
+</main>
+
+<script type="module" src="/assets/dashboard.js"></script>
+</body>
+</html>
