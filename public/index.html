@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in</title>
+<style>
+  :root {
+    --bg: #e8edf0;
+    --panel: #f8fafb;
+    --ink: #13222b;
+    --muted: #5b6b74;
+    --line: #c5d0d6;
+    --accent: #0b6e78;
+    --accent-ink: #ffffff;
+    --error: #a63a1f;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e171c;
+      --panel: #16232a;
+      --ink: #e6eef1;
+      --muted: #93a5ae;
+      --line: #2b3e47;
+      --accent: #4fc1cc;
+      --accent-ink: #08272b;
+      --error: #ff9b80;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.5 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+  }
+  main {
+    width: 100%;
+    max-width: 24rem;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 2rem;
+  }
+  h1 { margin: 0 0 .25rem; font-size: 1.5rem; font-weight: 600; letter-spacing: -.01em; }
+  p.sub { margin: 0 0 1.5rem; color: var(--muted); }
+  label { display: block; font-size: .9rem; font-weight: 500; margin-bottom: .25rem; }
+  input {
+    width: 100%;
+    font: inherit;
+    color: inherit;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: .6rem .7rem;
+    margin-bottom: 1rem;
+  }
+  input:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  button {
+    font: inherit;
+    font-weight: 600;
+    width: 100%;
+    padding: .7rem;
+    border: 0;
+    border-radius: 4px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    cursor: pointer;
+  }
+  button:disabled { opacity: .6; cursor: wait; }
+  button.secondary {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    margin-top: 1.5rem;
+  }
+  #error { min-height: 1.4em; margin: 0 0 .75rem; color: var(--error); font-size: .9rem; }
+  dl { margin: 1.25rem 0 0; display: grid; grid-template-columns: auto 1fr; gap: .4rem 1rem; }
+  dt { color: var(--muted); }
+  dd { margin: 0; word-break: break-word; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <section id="login-view" hidden>
+    <h1>Sensor monitor</h1>
+    <p class="sub">Sign in to view rooms and devices.</p>
+    <form id="login-form" novalidate>
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <p id="error" role="alert"></p>
+      <button type="submit" id="submit">Sign in</button>
+    </form>
+  </section>
+
+  <section id="app-view" hidden>
+    <h1 id="welcome"></h1>
+    <p class="sub">You are signed in.</p>
+    <dl>
+      <dt>Email</dt><dd id="me-email"></dd>
+      <dt>Role</dt><dd id="me-role"></dd>
+    </dl>
+    <button class="secondary" id="logout">Sign out</button>
+  </section>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  async function api(url, options) {
+    const res = await fetch(url, {
+      headers: { 'Content-Type': 'application/json' },
+      ...options,
+    });
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, data };
+  }
+
+  function show(view) {
+    $('login-view').hidden = view !== 'login';
+    $('app-view').hidden = view !== 'app';
+  }
+
+  async function loadSession() {
+    const { ok, data } = await api('/api/me');
+    if (!ok) return show('login');
+    $('welcome').textContent = 'Hello, ' + (data.fullName || data.email);
+    $('me-email').textContent = data.email;
+    $('me-role').textContent = data.role;
+    show('app');
+  }
+
+  $('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('error').textContent = '';
+    $('submit').disabled = true;
+    const { ok, data } = await api('/api/login', {
+      method: 'POST',
+      body: JSON.stringify({ email: $('email').value, password: $('password').value }),
+    });
+    $('submit').disabled = false;
+    if (!ok) {
+      $('error').textContent = data.error || 'Could not sign in.';
+      return;
+    }
+    $('password').value = '';
+    loadSession();
+  });
+
+  $('logout').addEventListener('click', async () => {
+    await api('/api/logout', { method: 'POST' });
+    show('login');
+  });
+
+  loadSession();
+</script>
+</body>
+</html>
