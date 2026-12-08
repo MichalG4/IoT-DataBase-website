@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administration — Sensor monitor</title>
+<link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body class="app">
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="brand-dot"></span> Sensor monitor</div>
+    <div class="who">
+      <a class="nav-link" href="/dashboard">Dashboard</a>
+      <span id="who" class="muted"></span>
+      <span id="role-badge" class="badge neutral"></span>
+      <button type="button" class="btn-small ghost" id="logout">Sign out</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Administration</h1>
+  <p class="sub">Manage rooms, devices and what each viewer can see.</p>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button type="button" class="tab" role="tab" id="tab-rooms" aria-selected="true">Rooms</button>
+    <button type="button" class="tab" role="tab" id="tab-devices" aria-selected="false">Devices</button>
+    <button type="button" class="tab" role="tab" id="tab-access" aria-selected="false">Users &amp; access</button>
+  </nav>
+
+  <section class="panel" id="panel-rooms" role="tabpanel" aria-labelledby="tab-rooms">
+    <p class="notice" id="notice-rooms" role="status" hidden></p>
+
+    <form class="editor" id="room-form">
+      <h2 id="room-form-title">Add room</h2>
+      <div class="fields">
+        <div class="field">
+          <label for="room-name">Name</label>
+          <input id="room-name" maxlength="100" required>
+        </div>
+        <div class="field">
+          <label for="room-description">Description</label>
+          <input id="room-description" maxlength="1000">
+        </div>
+        <div class="field">
+          <label for="room-area">Area (m²)</label>
+          <input id="room-area" type="number" min="0" step="0.01">
+        </div>
+      </div>
+      <p class="notice error" id="room-error" role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="submit" id="room-submit">Add room</button>
+        <button type="button" class="ghost" id="room-cancel" hidden>Cancel</button>
+      </div>
+    </form>
+
+    <div class="table-wrap" id="rooms-table"></div>
+  </section>
+
+  <section class="panel" id="panel-devices" role="tabpanel" aria-labelledby="tab-devices" hidden>
+    <p class="notice" id="notice-devices" role="status" hidden></p>
+
+    <form class="editor" id="device-form">
+      <h2 id="device-form-title">Add device</h2>
+      <div class="fields">
+        <div class="field">
+          <label for="device-name">Name</label>
+          <input id="device-name" maxlength="100" required>
+        </div>
+        <div class="field">
+          <label for="device-room">Room</label>
+          <select id="device-room"></select>
+        </div>
+        <div class="field">
+          <label for="device-status">Status</label>
+          <select id="device-status"></select>
+        </div>
+        <div class="field">
+          <label for="device-mac">MAC address</label>
+          <input id="device-mac" placeholder="AA:BB:CC:DD:EE:FF" maxlength="17">
+        </div>
+      </div>
+      <p class="notice error" id="device-error" role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="submit" id="device-submit">Add device</button>
+        <button type="button" class="ghost" id="device-cancel" hidden>Cancel</button>
+      </div>
+    </form>
+
+    <div class="table-wrap" id="devices-table"></div>
+  </section>
+
+  <section class="panel" id="panel-access" role="tabpanel" aria-labelledby="tab-access" hidden>
+    <p class="notice" id="notice-access" role="status" hidden></p>
+    <div class="table-wrap" id="users-table"></div>
+
+    <aside class="aside-card" id="assignment-panel" hidden>
+      <h2>Rooms for <span id="assign-user"></span></h2>
+      <div class="checklist" id="assign-rooms"></div>
+      <p class="hint">Unticking every room removes the viewer's access. Admins always see all rooms.</p>
+      <p class="notice error" id="assign-error" role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="button" id="assign-save">Save</button>
+        <button type="button" class="ghost" id="assign-cancel">Close</button>
+      </div>
+    </aside>
+  </section>
+</main>
+
+<script type="module" src="/assets/admin.js"></script>
+</body>
+</html>

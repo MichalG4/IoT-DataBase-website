@@ -40,14 +40,31 @@ Supabase. Sessions are kept in an httpOnly JWT cookie.
 | --- | --- |
 | `public/index.html` + `assets/auth.js` | Sign in / register. A visitor who already has a session is redirected to `/dashboard`. |
 | `public/dashboard.html` + `assets/dashboard.js` | Viewer dashboard: rooms, devices, current conditions, daily statistics, device health and occupancy. |
+| `public/admin.html` + `assets/admin.js` | Admin panel: room and device CRUD plus viewer → room assignments. |
 | `public/assets/api.js` | `fetch` wrapper, session guard and value formatters (dates, durations, numbers). |
+| `public/assets/ui.js` | Table rendering and status badges shared by both pages. |
 | `public/assets/styles.css` | Shared styles; colours follow the OS light/dark preference. |
 
-`GET /dashboard` serves the dashboard page. Everything shown there comes from
-the API below, so the room scope is enforced by the server: a viewer only sees
-rooms assigned in `user_rooms`, while an admin sees everything. The dashboard
-has a room filter (applies to every tab) and the statistics tab has sensor type
-and date range filters.
+`GET /dashboard` and `GET /admin` serve the two pages. Everything shown there
+comes from the API below, so the room scope is enforced by the server: a viewer
+only sees rooms assigned in `user_rooms`, while an admin sees everything. The
+dashboard has a room filter (applies to every tab) and the statistics tab has
+sensor type and date range filters.
+
+## Administration
+
+Admins open `/admin` (the dashboard shows an "Admin panel" link for them). It
+has three tabs:
+
+- **Rooms** — add, edit and delete rooms. A room that still has devices or
+  occupancy history cannot be deleted (`409`).
+- **Devices** — add, edit and delete devices with their room, status
+  (`ACTIVE`, `INACTIVE`, `MAINTENANCE`, `ERROR`) and an optional MAC address.
+  MACs are uppercased and must be unique. A device with sensors, measurements
+  or alerts cannot be deleted (`409`).
+- **Users & access** — pick a viewer and tick the rooms they may see. Saving
+  replaces the whole set; unticking everything removes access. Admins ignore
+  `user_rooms` and always see all rooms.
 
 ## Environment variables
 

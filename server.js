@@ -171,6 +171,7 @@ app.get('/api/me', requireAuth, (req, res) => {
 
 // Clean URLs for the HTML pages (the .html files are also served as-is).
 app.get('/dashboard', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'dashboard.html')));
+app.get('/admin', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'admin.html')));
 
 // ---------------------------------------------------------------------------
 // Shared helpers

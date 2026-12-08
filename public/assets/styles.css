@@ -272,3 +272,59 @@ td.empty {
 .ghost:hover { border-color: var(--accent); color: var(--accent); }
 .muted { color: var(--muted); }
 .small { font-size: .85rem; }
+.nav-link {
+  color: var(--accent);
+  font-weight: 600;
+  font-size: .9rem;
+  text-decoration: none;
+}
+.nav-link:hover { text-decoration: underline; }
+
+/* --- Admin forms and actions --- */
+.editor,
+.aside-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.25rem;
+}
+.editor h2,
+.aside-card h2 { margin: 0 0 .75rem; font-size: 1rem; font-weight: 600; }
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: .75rem;
+}
+.fields .field input,
+.fields .field select { width: 100%; min-width: 0; }
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin-top: 1rem;
+}
+.form-actions button { width: auto; }
+.actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.actions button {
+  width: auto;
+  padding: .25rem .55rem;
+  font-size: .8rem;
+}
+.checklist {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: .35rem .9rem;
+  margin: .5rem 0 1rem;
+  max-height: 320px;
+  overflow: auto;
+}
+.checklist label {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  margin: 0;
+  font-weight: 400;
+}
+.checklist input { width: auto; margin: 0; }
+.hint { margin: .25rem 0 0; color: var(--muted); font-size: .85rem; }
