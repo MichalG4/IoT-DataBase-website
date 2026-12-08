@@ -80,7 +80,16 @@
     border: 1px solid var(--line);
     margin-top: 1.5rem;
   }
-  #error { min-height: 1.4em; margin: 0 0 .75rem; color: var(--error); font-size: .9rem; }
+  button.link {
+    background: transparent;
+    border: 0;
+    color: var(--accent);
+    font-weight: 500;
+    padding: .4rem;
+    margin-top: 1rem;
+    text-decoration: underline;
+  }
+  #error, #reg-error { min-height: 1.4em; margin: 0 0 .75rem; color: var(--error); font-size: .9rem; }
   dl { margin: 1.25rem 0 0; display: grid; grid-template-columns: auto 1fr; gap: .4rem 1rem; }
   dt { color: var(--muted); }
   dd { margin: 0; word-break: break-word; }
@@ -100,6 +109,23 @@
       <p id="error" role="alert"></p>
       <button type="submit" id="submit">Sign in</button>
     </form>
+    <button type="button" class="link" id="to-register">Create an account</button>
+  </section>
+
+  <section id="register-view" hidden>
+    <h1>Create account</h1>
+    <p class="sub">Register to monitor rooms and devices.</p>
+    <form id="register-form" novalidate>
+      <label for="reg-name">Full name</label>
+      <input id="reg-name" type="text" autocomplete="name">
+      <label for="reg-email">Email</label>
+      <input id="reg-email" type="email" autocomplete="username" required>
+      <label for="reg-password">Password</label>
+      <input id="reg-password" type="password" autocomplete="new-password" minlength="8" required>
+      <p id="reg-error" role="alert"></p>
+      <button type="submit" id="register-submit">Create account</button>
+    </form>
+    <button type="button" class="link" id="to-login">Back to sign in</button>
   </section>
 
   <section id="app-view" hidden>
@@ -127,6 +153,7 @@
 
   function show(view) {
     $('login-view').hidden = view !== 'login';
+    $('register-view').hidden = view !== 'register';
     $('app-view').hidden = view !== 'app';
   }
 
@@ -159,6 +186,37 @@
   $('logout').addEventListener('click', async () => {
     await api('/api/logout', { method: 'POST' });
     show('login');
+  });
+
+  $('to-register').addEventListener('click', () => {
+    $('error').textContent = '';
+    show('register');
+  });
+
+  $('to-login').addEventListener('click', () => {
+    $('reg-error').textContent = '';
+    show('login');
+  });
+
+  $('register-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('reg-error').textContent = '';
+    $('register-submit').disabled = true;
+    const { ok, data } = await api('/api/register', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: $('reg-email').value,
+        password: $('reg-password').value,
+        fullName: $('reg-name').value,
+      }),
+    });
+    $('register-submit').disabled = false;
+    if (!ok) {
+      $('reg-error').textContent = data.error || 'Could not create the account.';
+      return;
+    }
+    $('reg-password').value = '';
+    loadSession();
   });
 
   loadSession();

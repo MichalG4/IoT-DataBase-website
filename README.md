@@ -40,6 +40,7 @@ Supabase. Sessions are kept in an httpOnly JWT cookie.
 | `SUPABASE_SECRET_KEY` | Secret key (`sb_secret_...`) or legacy `service_role` key. Server-side only — it bypasses RLS, so never ship it to the browser. |
 | `JWT_SECRET` | Any long random string. Generate with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
 | `PORT` | HTTP port, defaults to `3000` |
+| `DEFAULT_ROLE_CODE` | Role given to new accounts, defaults to `viewer`. Server-side only — clients cannot pick their role. |
 
 The server refuses to start if any of the first three are missing, or if
 `JWT_SECRET` is still `change-me`.
@@ -91,10 +92,24 @@ git.
 
 | Route | Access | Description |
 | --- | --- | --- |
+| `POST /api/register` | public | Create an account (5 attempts / hour), signs in immediately |
 | `POST /api/login` | public | Sign in, sets the `session` cookie (10 attempts / 15 min) |
 | `POST /api/logout` | public | Clears the session cookie |
 | `GET /api/me` | signed in | Email, full name and role of the current user |
 | `GET /api/devices` | admin | Devices with their room names |
+
+## Registration
+
+`POST /api/register` accepts `{ email, password, fullName }` and creates an
+active account with the role from `DEFAULT_ROLE_CODE` (`viewer` by default):
+
+- e-mail is trimmed and lowercased, so it matches the login lookup
+- password must be 8–72 characters (bcrypt ignores anything past 72 bytes)
+- duplicate e-mail → `409`
+- the client cannot choose a role; a missing `DEFAULT_ROLE_CODE` row returns
+  `503`, so seed `user_roles` first
+
+The response sets the session cookie, so a new user is signed in right away.
 
 ## Notes
 

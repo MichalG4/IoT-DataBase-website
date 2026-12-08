@@ -9,7 +9,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import ws from 'ws';
 
-const { SUPABASE_URL, SUPABASE_SECRET_KEY, JWT_SECRET, PORT = 3000 } = process.env;
+const { SUPABASE_URL, SUPABASE_SECRET_KEY, JWT_SECRET, PORT = 3000, DEFAULT_ROLE_CODE = 'viewer' } = process.env;
 if (!SUPABASE_URL || !SUPABASE_SECRET_KEY || !JWT_SECRET || JWT_SECRET === 'change-me') {
   console.error('Set SUPABASE_URL, SUPABASE_SECRET_KEY and a real JWT_SECRET in .env');
   process.exit(1);
@@ -34,6 +34,11 @@ const cookieOptions = {
   maxAge: 8 * 60 * 60 * 1000,
 };
 
+function issueSession(res, userId) {
+  const token = jwt.sign({ sub: userId }, JWT_SECRET, { expiresIn: '8h' });
+  res.cookie(COOKIE, token, cookieOptions);
+}
+
 // Compared against when the email doesn't exist, so timing doesn't reveal valid emails
 const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', 12);
 
@@ -42,6 +47,14 @@ const loginLimiter = rateLimit({
   max: 10,
   message: { error: 'Too many attempts. Try again in 15 minutes.' },
 });
+
+const registerLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  message: { error: 'Too many accounts created. Try again later.' },
+});
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 app.post('/api/login', loginLimiter, async (req, res) => {
   const email = String(req.body?.email ?? '').trim().toLowerCase();
@@ -67,8 +80,59 @@ app.post('/api/login', loginLimiter, async (req, res) => {
     return res.status(401).json({ error: 'Wrong email or password.' });
   }
 
-  const token = jwt.sign({ sub: user.id }, JWT_SECRET, { expiresIn: '8h' });
-  res.cookie(COOKIE, token, cookieOptions);
+  issueSession(res, user.id);
+  res.json({ ok: true });
+});
+
+app.post('/api/register', registerLimiter, async (req, res) => {
+  const email = String(req.body?.email ?? '').trim().toLowerCase();
+  const password = String(req.body?.password ?? '');
+  const fullName = String(req.body?.fullName ?? '').trim().slice(0, 100) || null;
+
+  if (email.length > 254 || !EMAIL_RE.test(email)) {
+    return res.status(400).json({ error: 'Enter a valid email address.' });
+  }
+  if (password.length < 8) {
+    return res.status(400).json({ error: 'Password must be at least 8 characters.' });
+  }
+  if (Buffer.byteLength(password, 'utf8') > 72) {
+    return res.status(400).json({ error: 'Password must be at most 72 bytes.' });
+  }
+
+  // The role is chosen by the server, never by the client, so nobody can sign up as admin
+  const { data: role, error: roleError } = await supabase
+    .from('user_roles')
+    .select('id')
+    .eq('code', DEFAULT_ROLE_CODE)
+    .maybeSingle();
+
+  if (roleError) {
+    console.error(roleError);
+    return res.status(500).json({ error: 'Server error. Try again later.' });
+  }
+  if (!role) {
+    return res
+      .status(503)
+      .json({ error: 'Registration is not configured. Contact an administrator.' });
+  }
+
+  const passwordHash = await bcrypt.hash(password, 12);
+  const { data: created, error: insertError } = await supabase
+    .from('users')
+    .insert({ email, full_name: fullName, password_hash: passwordHash, role_id: role.id })
+    .select('id')
+    .single();
+
+  if (insertError) {
+    // Unique violation on users.email — the email is already taken
+    if (insertError.code === '23505') {
+      return res.status(409).json({ error: 'This email is already registered.' });
+    }
+    console.error(insertError);
+    return res.status(500).json({ error: 'Server error. Try again later.' });
+  }
+
+  issueSession(res, created.id);
   res.json({ ok: true });
 });
 
