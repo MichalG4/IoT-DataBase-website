@@ -110,13 +110,37 @@ git.
 
 ## API
 
+Read routes work for both roles. An admin sees every room, a viewer only the
+rooms assigned in `user_rooms`; a `roomId` outside that scope answers `404`
+rather than leaking that the room exists. Write routes are admin-only (`403`
+for a viewer).
+
 | Route | Access | Description |
 | --- | --- | --- |
 | `POST /api/register` | public | Create an account (5 attempts / hour), signs in immediately |
 | `POST /api/login` | public | Sign in, sets the `session` cookie (10 attempts / 15 min) |
 | `POST /api/logout` | public | Clears the session cookie |
 | `GET /api/me` | signed in | Email, full name and role of the current user |
-| `GET /api/devices` | admin | Devices with their room names |
+| `GET /api/rooms` | signed in | Rooms with `deviceCount`; optional `?roomId=` |
+| `GET /api/devices` | signed in | Devices with room and status; optional `?roomId=` |
+| `GET /api/views/current-conditions` | signed in | `v_current_room_conditions` rows |
+| `GET /api/views/daily-statistics` | signed in | `v_daily_measurement_statistics`; `?roomId&sensorTypeId&from&to` (`YYYY-MM-DD`, default last 30 days) |
+| `GET /api/views/device-health` | signed in | `v_device_health` rows |
+| `GET /api/views/room-occupancy` | signed in | `v_room_occupancy` rows |
+| `POST /api/rooms` | admin | Create a room `{ name, description?, area_m2? }` |
+| `PATCH /api/rooms/:id` | admin | Update room fields |
+| `DELETE /api/rooms/:id` | admin | Delete a room; `409` if it has devices or occupancy history |
+| `POST /api/devices` | admin | Create a device `{ name, room_id, status_code?, mac_address? }` |
+| `PATCH /api/devices/:id` | admin | Update name, room, status or MAC |
+| `DELETE /api/devices/:id` | admin | Delete a device; `409` if it has sensors, measurements or alerts |
+| `GET /api/users` | admin | Accounts with their role |
+| `GET /api/users/:id/rooms` | admin | Rooms assigned to a user |
+| `PUT /api/users/:id/rooms` | admin | Replace assignments `{ roomIds: [1, 2] }` |
+| `GET /api/lookups` | admin | Device statuses, sensor types and roles for the admin forms |
+
+The reporting endpoints read the SQL views, so run `views.sql` before using
+them. A viewer with no assigned rooms gets `[]`; unknown or out-of-scope ids
+return `400`/`404` rather than an empty list.
 
 ## Registration
 
