@@ -23,14 +23,16 @@ Supabase. Sessions are kept in an httpOnly JWT cookie.
    paste the contents of `schema.sql` and run it **once, on an empty project**.
    Re-running it fails, because the `ADD CONSTRAINT` and `CREATE INDEX`
    statements are not idempotent.
-4. Seed the reference tables — `schema.sql` creates structure only, it
-   contains no `INSERT`s. At minimum `user_roles` is required before you can
-   add a user (see [Database](#database)).
-5. Start the server:
+4. Run `user_rooms.sql` — adds the room ↔ user assignment table used to scope
+   what a viewer can see.
+5. Run `views.sql` — creates the four reporting views (safe to re-run).
+6. Run `seed.sql` — inserts the reference tables and demo data (safe to re-run).
+   Skip it on production data; it is only there so the views are not empty.
+7. Start the server:
    ```bash
    npm start
    ```
-6. Open http://localhost:3000
+8. Open http://localhost:3000
 
 ## Environment variables
 
@@ -57,6 +59,8 @@ these tables:
 - `rooms` — `id`, `name`
 - `devices` — `id`, `name`, `last_seen_at`, `room_id` → `rooms` (NOT NULL),
   `status_id` → `device_statuses` (NOT NULL)
+- `user_rooms` — `user_id` → `users`, `room_id` → `rooms`; a viewer only sees
+  rooms listed here, an admin sees everything
 
 `schema.sql` creates structure only — it has no `INSERT`s. Insert the
 reference rows first, then create an account from a bcrypt hash:
@@ -73,6 +77,22 @@ insert into users (email, full_name, password_hash, role_id)
 values ('admin@example.com', 'Admin', '<HASH>',
         (select id from user_roles where code = 'admin'));
 ```
+
+## Views
+
+`views.sql` creates four read-only views. All of them require the data to go
+through `measurement_batches.measured_at` — `measurements` has no timestamp of
+its own.
+
+| View | Columns |
+| --- | --- |
+| `v_current_room_conditions` | `room_id, room_name, sensor_type_id, sensor_type_code, sensor_type_name, unit, sensor_id, device_id, value, measured_at, measurement_age` — latest reading per sensor type per room |
+| `v_daily_measurement_statistics` | `room_id, room_name, sensor_type_id, sensor_type_code, sensor_type_name, unit, day, sample_count, avg_value, min_value, max_value` — grouped by day in `Europe/Warsaw` |
+| `v_device_health` | `device_id, device_name, mac_address, room_id, room_name, status_id, status_code, status_name, installed_at, last_seen_at, time_since_seen, is_online, sensor_count, active_sensor_count` — `is_online` means contact within 10 minutes |
+| `v_room_occupancy` | `room_id, room_name, session_id, started_at, occupied_for, is_occupied` — current open occupancy session |
+
+The views use `security_invoker = true`, so they respect the caller's
+permissions instead of the view owner's.
 
 ## Supabase CLI (optional)
 
